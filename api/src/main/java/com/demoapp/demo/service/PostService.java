@@ -61,6 +61,12 @@ public class PostService {
         post.put("title", postNode.get("title").asText());
         post.put("body", postNode.get("body").asText());
         post.put("liked", likedPostIds.contains(postId));
+
+        Map<String, Object> reactions = new HashMap<>();
+        reactions.put("likes", postNode.get("reactions").get("likes").asInt());
+        reactions.put("dislikes", postNode.get("reactions").get("dislikes").asInt());
+
+        post.put("reactions", reactions);
         
         posts.add(post);
       }
@@ -109,6 +115,12 @@ public class PostService {
         post.put("body", postNode.get("body").asText());
         post.put("liked", true);
         
+        Map<String, Object> reactions = new HashMap<>();
+        reactions.put("likes", postNode.get("reactions").get("likes").asInt());
+        reactions.put("dislikes", postNode.get("reactions").get("dislikes").asInt());
+
+        post.put("reactions", reactions);
+
         posts.add(post);
       }
 
