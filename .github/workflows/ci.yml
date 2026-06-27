@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      # Java
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Node
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Testes da API
+        working-directory: api
+        run: ./mvnw test
+
+      - name: Instalar dependências do Client
+        working-directory: client
+        run: npm install
+
+      - name: Testes do Client
+        working-directory: client
+        run: npm test
+
+      - name: Instalar dependências do Playwright
+        working-directory: tests
+        run: |
+          npm install
+          npx playwright install --with-deps
+
+      - name: Iniciar API
+        working-directory: api
+        run: ./mvnw spring-boot:run &
+
+      - name: Iniciar Client
+        working-directory: client
+        run: npm run dev &
+
+      - name: Esperar aplicacao iniciar
+        run: sleep 30
+
+      - name: Executar Playwright
+        working-directory: tests
+        run: npx playwright test
